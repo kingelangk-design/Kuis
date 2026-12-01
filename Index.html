@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 KUIS PENGETAHUAN UMUM</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
+body{background:#1e1b4b;color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.container{max-width:500px;width:100%;background:#312e81;padding:30px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.3)}
+h1{text-align:center;color:#a5b4fc;margin-bottom:10px}
+.deskripsi{text-align:center;color:#c7d2fe;margin-bottom:25px;font-size:15px}
+.info{display:flex;justify-content:space-between;margin-bottom:20px;padding:12px;background:#4338ca;border-radius:10px}
+.skor{font-weight:bold;color:#facc15}
+.soal-ke{color:#ddd}
+.timer{text-align:center;font-size:36px;font-weight:bold;color:#f87171;margin-bottom:15px}
+#pertanyaan{font-size:20px;font-weight:bold;margin-bottom:25px;text-align:center;line-height:1.4}
+.pilihan{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.jawab{padding:15px;background:#4f46e5;border:none;border-radius:10px;color:#fff;font-size:16px;text-align:left;cursor:pointer;transition:0.2s}
+.jawab:hover{background:#6366f1}
+.jawab.benar{background:#22c55e}
+.jawab.salah{background:#ef4444}
+button:disabled{cursor:not-allowed;opacity:0.8}
+.tombol-bawah{display:flex;gap:10px;margin-top:10px}
+.btn{flex:1;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;color:#fff}
+.btn-lanjut{background:#10b981}
+.btn-ulang{background:#f59e0b;color:#000}
+#hasil-akhir{text-align:center;display:none}
+#hasil-akhir h2{font-size:26px;margin-bottom:10px;color:#facc15}
+#hasil-akhir p{font-size:18px;margin-bottom:20px;color:#ddd}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🧠 KUIS PENGETAHUAN UMUM</h1>
+  <p class="deskripsi">Uji pengetahuanmu! Pilih jawaban yang benar sebelum waktu habis ⏱️</p>
+
+  <div id="layar-kuis">
+    <div class="info">
+      <span class="skor">SKOR: <span id="skor">0</span></span>
+      <span class="soal-ke">SOAL <span id="nomor">1</span>/10</span>
+    </div>
+    <div class="timer" id="timer">20</div>
+    <div id="pertanyaan">Pertanyaan muncul di sini...</div>
+    <div class="pilihan" id="pilihan">
+      <!-- Pilihan jawaban muncul di sini -->
+    </div>
+    <div class="tombol-bawah">
+      <button class="btn btn-lanjut" id="btn-lanjut" style="display:none" onclick="soalBerikutnya()">➡️ SOAL BERIKUTNYA</button>
+      <button class="btn btn-ulang" onclick="mulaiUlang()">🔄 MULAI ULANG</button>
+    </div>
+  </div>
+
+  <div id="hasil-akhir">
+    <h2>🎉 SELESAI!</h2>
+    <p>Skor akhir kamu: <span id="skor-akhir">0</span>/100</p>
+    <p id="pesan"></p>
+    <button class="btn btn-lanjut" onclick="mulaiUlang()">🔄 MAIN LAGI</button>
+  </div>
+</div>
+
+<script>
+const soal = [
+  {
+    tanya: "Berapa jumlah hari dalam satu tahun (bukan tahun kabisat)?",
+    opsi: ["364 hari", "365 hari", "366 hari", "367 hari"],
+    benar: 1
+  },
+  {
+    tanya: "Ibu kota negara Indonesia adalah?",
+    opsi: ["Surabaya", "Bandung", "Jakarta", "Semarang"],
+    benar: 2
+  },
+  {
+    tanya: "Hewan apa yang memiliki leher paling panjang?",
+    opsi: ["Gajah", "Jerapah", "Kuda", "Unta"],
+    benar: 1
+  },
+  {
+    tanya: "Berapa warna yang ada pada pelangi?",
+    opsi: ["5 warna", "6 warna", "7 warna", "8 warna"],
+    benar: 2
+  },
+  {
+    tanya: "Bintang yang paling dekat dengan Bumi adalah?",
+    opsi: ["Bulan", "Matahari", "Mars", "Venus"],
+    benar: 1
+  },
+  {
+    tanya: "Hewan yang hidup di dua alam disebut?",
+    opsi: ["Mamalia", "Reptil", "Amfibi", "Serangga"],
+    benar: 2
+  },
+  {
+    tanya: "Berapa lama rotasi Bumi mengelilingi porosnya?",
+    opsi: ["12 jam", "24 jam", "365 hari", "1 bulan"],
+    benar: 1
+  },
+  {
+    tanya: "Sungai terpanjang di dunia adalah?",
+    opsi: ["Sungai Amazon", "Sungai Nil", "Sungai Kapuas", "Sungai Mekong"],
+    benar: 1
+  },
+  {
+    tanya: "Alat pernapasan ikan adalah?",
+    opsi: ["Paru-paru", "Insang", "Kulit", "Trakea"],
+    benar: 1
+  },
+  {
+    tanya: "Berapa sisi yang dimiliki bangun kubus?",
+    opsi: ["4 sisi", "5 sisi", "6 sisi", "8 sisi"],
+    benar: 2
+  }
+];
+
+let nomorSekarang = 0;
+let skor = 0;
+let sisaWaktu = 20;
+let timer = null;
+let sudahJawab = false;
+
+mulaiSoal();
+
+function mulaiSoal(){
+  sudahJawab = false;
+  const data = soal[nomorSekarang];
+  
+  document.getElementById("nomor").textContent = nomorSekarang + 1;
+  document.getElementById("pertanyaan").textContent = data.tanya;
+  document.getElementById("btn-lanjut").style.display = "none";
+  document.getElementById("hasil-akhir").style.display = "none";
+  document.getElementById("layar-kuis").style.display = "block";
+  
+  let pilihanHTML = "";
+  data.opsi.forEach((teks, indeks) => {
+    pilihanHTML += `<button class="jawab" onclick="cekJawaban(${indeks})">${String.fromCharCode(65 + indeks)}. ${teks}</button>`;
+  });
+  document.getElementById("pilihan").innerHTML = pilihanHTML;
+  
+  sisaWaktu = 20;
+  document.getElementById("timer").textContent = sisaWaktu;
+  if(timer) clearInterval(timer);
+  timer = setInterval(() => {
+    sisaWaktu--;
+    document.getElementById("timer").textContent = sisaWaktu;
+    if(sisaWaktu <= 0){
+      clearInterval(timer);
+      waktuHabis();
+    }
+  }, 1000);
+}
+
+function cekJawaban(pilihan){
+  if(sudahJawab) return;
+  sudahJawab = true;
+  clearInterval(timer);
+  
+  const data = soal[nomorSekarang];
+  const tombol = document.querySelectorAll(".jawab");
+  
+  tombol.forEach(btn => btn.disabled = true);
+  tombol[data.benar].classList.add("benar");
+  
+  if(pilihan === data.benar){
+    skor += 10;
+    document.getElementById("skor").textContent = skor;
+  } else {
+    tombol[pilihan].classList.add("salah");
+  }
+  
+  document.getElementById("btn-lanjut").style.display = "block";
+  
+  if(nomorSekarang === soal.length - 1){
+    document.getElementById("btn-lanjut").textContent = "🏁 LIHAT HASIL";
+  }
+}
+
+function waktuHabis(){
+  sudahJawab = true;
+  const data = soal[nomorSekarang];
+  const tombol = document.querySelectorAll(".jawab");
+  tombol.forEach(btn => btn.disabled = true);
+  tombol[data.benar].classList.add("benar");
+  document.getElementById("btn-lanjut").style.display = "block";
+  
+  if(nomorSekarang === soal.length - 1){
+    document.getElementById("btn-lanjut").textContent = "🏁 LIHAT HASIL";
+  }
+}
+
+function soalBerikutnya(){
+  nomorSekarang++;
+  document.getElementById("btn-lanjut").textContent = "➡️ SOAL BERIKUTNYA";
+  
+  if(nomorSekarang >= soal.length){
+    tampilkanHasil();
+  } else {
+    mulaiSoal();
+  }
+}
+
+function tampilkanHasil(){
+  clearInterval(timer);
+  document.getElementById("layar-kuis").style.display = "none";
+  document.getElementById("hasil-akhir").style.display = "block";
+  document.getElementById("skor-akhir").textContent = skor;
+  
+  let pesan = "";
+  if(skor === 100) pesan = "🌟 Sempurna! Kamu jenius!";
+  else if(skor >= 70) pesan = "👏 Bagus! Pengetahuanmu luas!";
+  else if(skor >= 40) pesan = "💪 Cukup! Belajar lagi ya!";
+  else pesan = "😊 Semangat! Jangan menyerah, coba lagi!";
+  
+  document.getElementById("pesan").textContent = pesan;
+}
+
+function mulaiUlang(){
+  nomorSekarang = 0;
+  skor = 0;
+  document.getElementById("skor").textContent = 0;
+  mulaiSoal();
+}
+</script>
+
+</body>
+</html>
